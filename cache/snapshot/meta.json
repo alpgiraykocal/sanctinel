@@ -7,15 +7,8 @@
     "OFAC"
    ],
    "ok": true,
-   "count": 20604,
-   "error": "lists failed: SDN List (parsed 0 entities; carried forward 19629)",
-   "failedLists": [
-    {
-     "list": "SDN List",
-     "error": "parsed 0 entities",
-     "carried": 19629
-    }
-   ]
+   "count": 20643,
+   "error": ""
   },
   {
    "label": "EU FSD",
@@ -109,15 +102,15 @@
    "date": "2026-10-19T10:02:09.711541"
   }
  ],
- "retrievedAt": "2026-11-28T18:41:38.964Z",
+ "retrievedAt": "2026-11-29T03:24:20.009Z",
  "isLive": true,
  "authorityFreshness": {
-  "OFAC": "2026-11-28T18:41:38.964Z",
-  "EU": "2026-11-28T18:41:38.964Z",
-  "UN": "2026-11-28T18:41:38.964Z",
+  "OFAC": "2026-11-29T03:24:20.009Z",
+  "EU": "2026-11-29T03:24:20.009Z",
+  "UN": "2026-11-29T03:24:20.009Z",
   "UK": "2026-10-26T00:52:57.142Z",
-  "BIS": "2026-11-28T18:41:38.964Z",
-  "State": "2026-11-28T18:41:38.964Z"
+  "BIS": "2026-11-29T03:24:20.009Z",
+  "State": "2026-11-29T03:24:20.009Z"
  },
  "shards": [
   "BIS",
