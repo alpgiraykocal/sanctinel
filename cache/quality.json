@@ -1,17 +1,17 @@
 {
- "generatedAt": "2026-12-02T08:30:09.627Z",
- "publicationId": "1113",
- "retrievedAt": "2026-12-02T08:30:08.234Z",
- "count": 38686,
+ "generatedAt": "2026-12-02T17:57:31.622Z",
+ "publicationId": "1115",
+ "retrievedAt": "2026-12-02T17:57:30.410Z",
+ "count": 38687,
  "authorities": {
   "OFAC": {
-   "count": 20022,
-   "aliasRate": 0.5178303865747678,
+   "count": 20023,
+   "aliasRate": 0.517854467362533,
    "addressRate": 1,
-   "identifierRate": 0.738787333932674,
-   "birthDateRate": 0.38018180001997803,
-   "nationalityRate": 0.3103586055339127,
-   "addressDetailRate": 0.7150110460834851,
+   "identifierRate": 0.738800379563502,
+   "birthDateRate": 0.38021275533136895,
+   "nationalityRate": 0.310393047994806,
+   "addressDetailRate": 0.7150220913107511,
    "relationshipEdges": 9520
   },
   "EU": {
@@ -66,14 +66,14 @@
   }
  },
  "derived": {
-  "datePublishedIsoRate": 0.999973335466496,
-  "dobParseRate": 0.999706020696143,
-  "countryResolveRate": 0.9999026005649168,
+  "datePublishedIsoRate": 0.9999733361774744,
+  "dobParseRate": 0.999706037979893,
+  "countryResolveRate": 0.9999026043594289,
   "attributeUnclassifiedRate": 0,
-  "identifierUnclassifiedRate": 0.03967538322813345,
-  "dobValues": 17008,
-  "countryValues": 51335,
-  "attributes": 143063,
-  "identifiers": 33270
+  "identifierUnclassifiedRate": 0.039674190736677585,
+  "dobValues": 17009,
+  "countryValues": 51337,
+  "attributes": 143068,
+  "identifiers": 33271
  }
 }
