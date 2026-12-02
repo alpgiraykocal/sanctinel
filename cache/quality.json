@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-01T11:22:47.455Z",
+ "generatedAt": "2026-12-02T08:30:09.627Z",
  "publicationId": "1113",
- "retrievedAt": "2026-12-01T11:22:45.336Z",
- "count": 38691,
+ "retrievedAt": "2026-12-02T08:30:08.234Z",
+ "count": 38686,
  "authorities": {
   "OFAC": {
    "count": 20022,
@@ -45,8 +45,8 @@
    "relationshipEdges": 0
   },
   "State": {
-   "count": 906,
-   "aliasRate": 0.09823399558498896,
+   "count": 901,
+   "aliasRate": 0.09877913429522753,
    "addressRate": 0,
    "identifierRate": 0,
    "birthDateRate": 0,
@@ -66,14 +66,14 @@
   }
  },
  "derived": {
-  "datePublishedIsoRate": 0.9999733390210088,
+  "datePublishedIsoRate": 0.999973335466496,
   "dobParseRate": 0.999706020696143,
   "countryResolveRate": 0.9999026005649168,
   "attributeUnclassifiedRate": 0,
   "identifierUnclassifiedRate": 0.03967538322813345,
   "dobValues": 17008,
   "countryValues": 51335,
-  "attributes": 143068,
+  "attributes": 143063,
   "identifiers": 33270
  }
 }
