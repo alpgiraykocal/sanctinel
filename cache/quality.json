@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-02T17:57:31.622Z",
+ "generatedAt": "2026-12-03T13:07:14.390Z",
  "publicationId": "1115",
- "retrievedAt": "2026-12-02T17:57:30.410Z",
+ "retrievedAt": "2026-12-03T13:07:12.368Z",
  "count": 38687,
  "authorities": {
   "OFAC": {
@@ -73,7 +73,7 @@
   "identifierUnclassifiedRate": 0.039674190736677585,
   "dobValues": 17009,
   "countryValues": 51337,
-  "attributes": 143068,
+  "attributes": 143069,
   "identifiers": 33271
  }
 }
