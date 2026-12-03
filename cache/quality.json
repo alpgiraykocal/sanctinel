@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-03T13:07:14.390Z",
+ "generatedAt": "2026-12-03T21:55:41.318Z",
  "publicationId": "1115",
- "retrievedAt": "2026-12-03T13:07:12.368Z",
+ "retrievedAt": "2026-12-03T21:55:39.935Z",
  "count": 38687,
  "authorities": {
   "OFAC": {
@@ -66,7 +66,7 @@
   }
  },
  "derived": {
-  "datePublishedIsoRate": 0.9999733361774744,
+  "datePublishedIsoRate": 1,
   "dobParseRate": 0.999706037979893,
   "countryResolveRate": 0.9999026043594289,
   "attributeUnclassifiedRate": 0,
