@@ -42,7 +42,7 @@ jobs:
           echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Open or update the monitor issue
-        if: steps.check.outputs.code == '1'
+        if: vars.DEPLOY_URL != '' && steps.check.outputs.code == '1'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -52,8 +52,14 @@ jobs:
           .github/scripts/issue.sh open site-monitor "Deployed site is down or serving stale data" issue-body.md
           exit 1
 
+      # `vars.DEPLOY_URL != ''` is repeated on both steps below on purpose. When
+      # it is unset the check step is skipped and its output is an empty string,
+      # and GitHub's `==` coerces '' and '0' to the same number — so this step
+      # ran anyway, without a checkout, and failed every scheduled run with
+      # "issue.sh: No such file" (exit 127). "Without it the job does nothing"
+      # is what the header promises.
       - name: Close the monitor issue when healthy
-        if: steps.check.outputs.code == '0'
+        if: vars.DEPLOY_URL != '' && steps.check.outputs.code == '0'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
