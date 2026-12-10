@@ -35,7 +35,9 @@ jobs:
   # WCAG AA contrast. Playwright and axe-core are installed for this job only —
   # the app itself has no dependencies and a test browser should not add one.
   ui:
-    runs-on: ubuntu-latest
+    # Pinned: `ubuntu-latest` moved to 26.04, which this Playwright release has
+    # no Chromium build for ("does not support chromium on ubuntu26.04-x64").
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
