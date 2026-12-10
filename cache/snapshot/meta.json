@@ -29,15 +29,13 @@
    "error": ""
   },
   {
-   "label": "UK OFSI",
+   "label": "UK Sanctions List (FCDO)",
    "authorities": [
     "UK"
    ],
-   "ok": false,
-   "count": 5135,
-   "error": "HTTP 409 for https://ofsistorage.blob.core.windows.net/publishlive/2022format/ConList.csv",
-   "carriedForward": true,
-   "asOf": "2026-10-26T00:52:57.142Z"
+   "ok": true,
+   "count": 6475,
+   "error": ""
   },
   {
    "label": "U.S. export-control (BIS + State)",
@@ -102,15 +100,15 @@
    "date": "2026-11-05T12:30:34.314036"
   }
  ],
- "retrievedAt": "2026-12-10T11:00:33.291Z",
+ "retrievedAt": "2026-12-10T14:19:34.265Z",
  "isLive": true,
  "authorityFreshness": {
-  "OFAC": "2026-12-10T11:00:33.291Z",
-  "EU": "2026-12-10T11:00:33.291Z",
-  "UN": "2026-12-10T11:00:33.291Z",
-  "UK": "2026-10-26T00:52:57.142Z",
-  "BIS": "2026-12-10T11:00:33.291Z",
-  "State": "2026-12-10T11:00:33.291Z"
+  "OFAC": "2026-12-10T14:19:34.265Z",
+  "EU": "2026-12-10T14:19:34.265Z",
+  "UN": "2026-12-10T14:19:34.265Z",
+  "UK": "2026-12-10T14:19:34.265Z",
+  "BIS": "2026-12-10T14:19:34.265Z",
+  "State": "2026-12-10T14:19:34.265Z"
  },
  "shards": [
   "BIS",
@@ -120,5 +118,5 @@
   "UK",
   "UN"
  ],
- "count": 38830
+ "count": 40170
 }
