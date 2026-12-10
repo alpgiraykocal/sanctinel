@@ -253,15 +253,28 @@ async function warmDerived(snap) {
     () => ownershipSummary(snap.entities, first),
     () => ownershipCluster(snap.entities, first),
     () => crossListing(snap.entities, first),
-    () => snapshotStats(snap),
-    () => networkList(snap.entities),
   ];
   for (const step of steps) {
     await new Promise((r) => setImmediate(r));
     if (snapshot !== snap) return; // superseded by a refresh
     try { step(); } catch (e) { console.warn('warm-up step failed:', e.message); }
   }
+  /*
+   * The two page-level aggregates, later. A search needs the ownership and
+   * cross-listing structures above; only the Insights and Networks pages need
+   * these, and a cold instance on a fraction of a core has the visitor who woke
+   * it waiting on its CPU. Left for after the first requests have been served —
+   * still before anyone opens those pages in the ordinary case, and computed on
+   * demand if they do first.
+   */
+  setTimeout(() => {
+    if (snapshot !== snap) return;
+    for (const step of [() => snapshotStats(snap), () => networkList(snap.entities)]) {
+      try { step(); } catch (e) { console.warn('warm-up step failed:', e.message); }
+    }
+  }, LATE_WARM_DELAY_MS).unref();
 }
+const LATE_WARM_DELAY_MS = 30000;
 
 /*
  * Below-the-line testing.
@@ -889,9 +902,12 @@ server.listen(PORT, HOST, () => {
     const cached = readCache();
     if (cached) { snapshot = cached.snapshot; console.log(`Loaded cached snapshot: ${snapshot.source} (${snapshot.count} entities)`); }
     const t = Date.now();
-    index = await searchIndex.buildAsync(snapshot.entities);
+    // The index the build step wrote for exactly this snapshot, when there is
+    // one (lib/searchindex "A prebuilt index"); otherwise build it, as ever.
+    const prebuilt = cached ? searchIndex.load(snapshot) : null;
+    index = prebuilt || await searchIndex.buildAsync(snapshot.entities);
     indexedSnapshot = snapshot;
-    console.log(`Search index built: ${snapshot.count} entities in ${Date.now() - t}ms`);
+    console.log(`Search index ${prebuilt ? 'loaded (prebuilt)' : 'built'}: ${snapshot.count} entities in ${Date.now() - t}ms`);
     booting = false;
     console.log(`Ready: ${snapshot.source} (${snapshot.count} entities)`);
     warmDerived(snapshot);

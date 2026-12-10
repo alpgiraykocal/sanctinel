@@ -27,6 +27,27 @@ Free-tier behavior: the service sleeps after 15 min idle and wakes in ~30s on th
 visit; the disk is ephemeral, so on wake it boots with sample data and pulls the live
 snapshot in the background (~2 min, shown as "Updating…" in the UI).
 
+**Cold start.** A free instance gets a fraction of a core and starts from scratch after
+every sleep, so start-up CPU is what a visitor waits for. Over the 38k-party snapshot it
+is ~2.7s of CPU to ready, down from ~6.3s:
+
+- **A prebuilt search index.** `render.yaml`'s build step runs `scripts/build-index.js`,
+  which writes the finished index to `cache/index.bin`; the server loads it instead of
+  rebuilding it (39 ms against 2.4–2.7 s). The file is used only when its fingerprint —
+  the scorer's source, the snapshot's build time and count, and a hash of the entity ids
+  in order — matches what was loaded, and it is length- and checksum-verified; a missing,
+  stale or damaged file just means the server builds the index itself, as before. The
+  build step ends `|| true`, so it can never fail a deploy.
+- **Page-level aggregates are warmed late.** The Insights and Networks statistics are
+  computed 30 s after start, not at boot, so a visitor's first search is not queued
+  behind them.
+- **Brotli for static files** (where the client accepts it and it is smaller than gzip),
+  compressed once per file.
+
+Measured, not guaranteed: Render's actual CPU share on the free plan was not measurable
+from here, so the wall-clock gain on a real cold start is the ~57% CPU reduction, not a
+promised number.
+
 ## Deploying publicly
 
 The server is hardened for a single-instance public deployment, but **terminate TLS at a
@@ -713,6 +734,7 @@ from the index:
 | Channel | Why trigrams alone miss it | Index lane |
 |---|---|---|
 | transliteration variants | Kadyrov/Kadirov differ throughout | trigrams of the **folded** form, and the scorer only applies the boost when the folded forms actually share one |
+| transliteration hits on a *single* shared folded trigram | SHENZHEN/SINJIN fold to SINZIN/SININ, which share only `~SIN` — under the pool's overlap rule for a query that long | **folded-token bigram** lane: folded tokens ≤ 10 chars, same first letter, ≥ 40% of the query token's bigrams (never fewer than 2), length ±1 |
 | acronyms | "CCC" shares nothing with China Communications Construction Company | **acronym** index of each name's initials |
 | short-token typos | one transposition in GHSAIR/GHASIR breaks every trigram | **bigram** lane for tokens ≤ 7 chars, ≥ 2 shared |
 | exact identifiers | an IMO number shares nothing with a name | identifier index |
@@ -721,7 +743,10 @@ Below the default threshold — an analyst deliberately widening the net — `se
 full-scans instead, because no cheap index covers what the scorer accepts down there.
 `node scripts/verify-recall.js [n]` checks the invariant against the real snapshot by
 running typo, acronym and verbatim queries down both paths and failing on any
-divergence.
+divergence. The folded-token lane was added after `verify-recall.js 40` found exactly one
+such miss; it was sized against every pair of corpus tokens the fold channel lifts to
+0.95 (3,440 and 9,418 pairs for two vocabulary samples), where the pool rule alone missed
+~2.5% and the lane misses none, for ~13% more candidates on average.
 
 **Cost of the index.** Postings are stored CSR-style — one flat `Int32Array` per lane
 plus an offset table — not as a `Map` of per-key arrays. Over the live 38k snapshot that
