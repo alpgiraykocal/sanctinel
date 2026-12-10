@@ -3,7 +3,11 @@ services:
     name: sanctinel
     runtime: node
     plan: free
-    buildCommand: ""
+    # Writes the prebuilt search index into the deploy, so a cold start loads it
+    # instead of rebuilding it (~40% of the start-up CPU). `|| true`: it is an
+    # optimisation — the server builds the index itself when the file is missing
+    # or does not match — and must never fail a deploy.
+    buildCommand: node --max-old-space-size=768 scripts/build-index.js || true
     # Semi-space 8MB (V8 defaults to 16): measured ~15-20MB less resident
     # memory on this workload with no measurable change in search latency.
     startCommand: node --max-old-space-size=400 --max-semi-space-size=8 server.js

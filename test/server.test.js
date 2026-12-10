@@ -139,6 +139,22 @@ test('static files: gzip when accepted, identical bytes on repeat, directories a
   assert.equal(h.status, 200);
 });
 
+test('static files: brotli when accepted and smaller, same document as gzip and identity', async () => {
+  const get1 = (enc) => fetch(BASE + '/styles.css', { headers: enc ? { 'Accept-Encoding': enc } : {} });
+  const br = await get1('br, gzip');
+  assert.equal(br.headers.get('content-encoding'), 'br');
+  assert.equal(br.headers.get('vary'), 'Accept-Encoding');
+  const gz = await get1('gzip');
+  assert.equal(gz.headers.get('content-encoding'), 'gzip');
+  // fetch decodes both; the bytes behind them must be the same stylesheet.
+  const [a, b] = [await br.text(), await gz.text()];
+  assert.equal(a, b);
+  // A client that sends neither gets the document uncompressed.
+  const plain = await fetch(BASE + '/styles.css', { headers: { 'Accept-Encoding': 'identity' } });
+  assert.equal(plain.headers.get('content-encoding'), null);
+  assert.equal(await plain.text(), a);
+});
+
 // Search responses are cached encoded (gzipped); a client that does not accept
 // gzip must get the same document, decompressed, and a repeat must match.
 test('search: gzip and identity clients get the same cached result', async () => {
