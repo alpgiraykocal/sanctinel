@@ -300,7 +300,7 @@ what a publisher said. Labels, spellings and country names stay as published. It
 - **Exact repeats.** Repeated addresses, attributes, identifiers and aliases are dropped.
   Distinct published spellings of a name are kept.
 - **UK Sanctions List fields.** The feed's structured elements become attributes, and the
-  identifiers among them become searchable: the Unique ID, company registration numbers,
+  identifiers among them become searchable: company registration numbers,
   IMO numbers, email addresses. The UN references let cross-listing link a UK listing to
   the UN listing it implements. What is imposed (asset freeze, travel ban, shipping measures)
   is read from each designation. Record ids stay `UK-<OFSI group id>` where there is one.

@@ -204,13 +204,20 @@ test('UK Sanctions List: structured fields become attributes, identifiers and do
     ['Passport', 'P123', 'expired', 'Libya. Expired'],
     ['National ID', '112233', '', 'Tunisia'],
   ]);
-  assert.ok(p.identifiers.some((i) => i.type === 'UK Sanctions List ID' && i.value === 'IRN0058'));
+  // The Unique ID names the listing, not the party: an attribute, never an identifier.
+  assert.ok(!p.identifiers.some((i) => i.value === 'IRN0058'));
   assert.ok(p.identifiers.some((i) => i.type === 'Email' && i.value === 'a@example.org'));
   assert.deepEqual(ship.identifiers.filter((i) => i.type === 'IMO').map((i) => i.value), ['9562233']);
   assert.deepEqual(attr(ship, 'Flag of ship'), ['Panama']);
   assert.deepEqual(attr(ent, 'Type of entity'), ['State-Owned Enterprise']);
   assert.deepEqual(attr(ent, 'Parent company'), ['Holding plc']);
   assert.ok(ent.identifiers.some((i) => i.type === 'Business Registration Number' && /06527449/.test(i.value)));
+});
+
+test('UK Sanctions List: two designations sharing one OFSI group id both survive', () => {
+  const one = (uid) => `<Designation><UniqueID>${uid}</UniqueID><OFSIGroupID>555</OFSIGroupID><Names><Name><Name6>X ${uid}</Name6><NameType>Primary name</NameType></Name></Names><RegimeName>The Russia (Sanctions) (EU Exit) Regulations 2019</RegimeName><IndividualEntityShip>Entity</IndividualEntityShip></Designation>`;
+  const recs = uk.parseXml(`<Designations>${one('RUS0001')}${one('RUS0002')}</Designations>`);
+  assert.deepEqual(recs.map((r) => r.id), ['UK-555', 'UK-RUS0002']);
 });
 
 test('UK Sanctions List: programme names match the ones the list was always shown with', () => {

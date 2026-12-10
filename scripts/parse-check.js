@@ -53,7 +53,7 @@ const { expiredOn } = require('../lib/normalize');
       if (at.note) bump(a, 'attribute note');
       if (at.status === 'false') bump(a, 'attribute marked false');
       if (at.group === 'Digital & Contact') bump(a, `contact ${at.label}`);
-      if (/^(Gender|Function|Designation|Title|Official Journal|INTERPOL-UN notice)$/.test(at.label)) bump(a, `attr ${at.label}`);
+      if (/^(Gender|Function|Designation|Title|Official Journal|INTERPOL-UN notice|UN Ref|UK Statement of Reasons|Designation source|Flag of ship|Type of entity)$/.test(at.label)) bump(a, `attr ${at.label}`);
     }
     for (const ad of e.addresses || []) if (ad.note) bump(a, 'address note');
     if ((e.names || []).some((n) => n.native)) bump(a, 'records with native name');
