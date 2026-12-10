@@ -140,6 +140,41 @@ async function uk() {
   inv.print('UK OFSI ConList.csv (rows, one per name variant)');
 }
 
+/*
+ * The UK Sanctions List (FCDO) — which replaced the OFSI Consolidated List when
+ * that closed on 28 January 2026. Shape not assumed: print the head of the
+ * file, find the element that repeats (the designations), inventory it, and
+ * quote one raw record of each kind so the nesting is on record.
+ */
+const UKSL_URL = 'https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml';
+async function uksl() {
+  const xml = await fetchText(UKSL_URL, { timeout: 180000 });
+  console.log(`\nUKSL: ${xml.length} bytes. Head:\n${xml.slice(0, 1800)}`);
+  const root = parse(xml);
+  let holder = root, best = null;
+  const visit = (node, depth) => {
+    const counts = new Map();
+    for (const c of node.children || []) counts.set(c.tag, (counts.get(c.tag) || 0) + 1);
+    for (const [tag, n] of counts) if (!best || n > best.n) best = { holder: node, tag, n };
+    if (depth < 3) for (const c of (node.children || []).slice(0, 3)) visit(c, depth + 1);
+  };
+  visit(root, 0);
+  holder = best.holder;
+  console.log(`\nUKSL repeating element: <${best.tag}> x${best.n} under <${holder.tag}>`);
+  const inv = inventory();
+  const printed = new Set();
+  for (const node of holder.children.filter((c) => c.tag === best.tag)) {
+    walkXml(node, best.tag, inv, inv.record());
+    const kind = JSON.stringify(node).match(/"(?:IndividualEntityShip|Individual_Entity_Ship|Type)"[^}]*?"text":"([^"]+)"/);
+    const key = kind ? kind[1] : 'any';
+    if (printed.size < 6 && !printed.has(key)) {
+      printed.add(key);
+      console.log(`\nUKSL raw record sample (${key}):\n${JSON.stringify(node, null, 1).slice(0, 7000)}`);
+    }
+  }
+  inv.print('UK Sanctions List XML');
+}
+
 function walkJson(v, path, inv, seen) {
   if (Array.isArray(v)) { for (const x of v) walkJson(x, `${path}[]`, inv, seen); return; }
   if (v && typeof v === 'object') { for (const [k, x] of Object.entries(v)) walkJson(x, path ? `${path}.${k}` : k, inv, seen); return; }
@@ -159,7 +194,7 @@ async function csl() {
   for (const [src, inv] of bySource) inv.print(`CSL source "${src}"`);
 }
 
-const RUN = { ofac, eu, un, uk, csl };
+const RUN = { ofac, eu, un, uk, uksl, csl };
 (async () => {
   const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(RUN);
   let failed = 0;
