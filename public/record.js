@@ -21,7 +21,7 @@ window.SSRecord = (function () {
     OFAC: 'OFAC Sanctions List Search (sanctionssearch.ofac.treas.gov)',
     EU: 'the EU Consolidated Financial Sanctions List (webgate.ec.europa.eu/fsd/fsf)',
     UN: 'the UN Security Council Consolidated List (un.org/securitycouncil)',
-    UK: 'the UK OFSI Consolidated List (gov.uk/government/publications/financial-sanctions-consolidated-list-of-targets)',
+    UK: 'the UK Sanctions List (gov.uk/government/publications/the-uk-sanctions-list)',
     BIS: "BIS's own list in EAR Supplement No. 4 to Part 744 (bis.gov/regulations/ear/744)",
     State: 'the State Department / DDTC debarred and nonproliferation notices (pmddtc.state.gov)',
   };
@@ -114,7 +114,16 @@ window.SSRecord = (function () {
     }
     if (r.authority === 'EU') return { label: 'EU asset freeze', text: 'EU designation: <strong>freeze funds and economic resources</strong> and make none available, directly or indirectly, to or for the listed person. Applies under the cited Council Regulation across all member states — EU regime, not OFAC doctrine.' };
     if (r.authority === 'UN') return { label: 'UN asset freeze', text: 'UN Security Council listing: member states must <strong>freeze funds and economic resources</strong> and bar their provision. Apply the implementing national/EU regulation; this is not OFAC doctrine.' };
-    if (r.authority === 'UK') return { label: 'UK asset freeze', text: 'UK OFSI designation: <strong>freeze funds/economic resources</strong> and do not make them available to or for the designated person; report to OFSI. UK regime, not OFAC.' };
+    if (r.authority === 'UK') {
+      // The list says what is imposed on each designation. Most carry an asset
+      // freeze; a few hundred are a travel ban or a shipping measure only, and
+      // telling a user to freeze funds for one of those would be wrong.
+      const types = (r.sanctionsTypes || []).filter(Boolean);
+      if (types.length && !types.some((t) => /asset freeze/i.test(t))) {
+        return { label: 'UK sanctions measure', text: `UK Sanctions List designation <strong>without an asset freeze</strong>: ${esc(types.join('; '))}. Read the measures imposed and the regulation cited; this is not OFAC doctrine.` };
+      }
+      return { label: 'UK asset freeze', text: 'UK Sanctions List designation: <strong>freeze funds/economic resources</strong> and do not make them available to or for the designated person; report to OFSI. UK regime, not OFAC.' };
+    }
     /*
      * Full blocking dominates. A party can be on the SDN List AND a non-SDN
      * list at once — hundreds of the SSI entries are — and reading only the

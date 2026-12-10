@@ -21,12 +21,10 @@
 
 const { fetchText } = require('../lib/fetch');
 const { parse, descendants } = require('../lib/xml');
-const { parseCsv } = require('../lib/csv');
 
 const OFAC_BASE = 'https://sanctionslistservice.ofac.treas.gov';
 const EU_URL = 'https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw';
 const UN_URL = 'https://scsanctions.un.org/resources/xml/en/consolidated.xml';
-const UK_URL = 'https://ofsistorage.blob.core.windows.net/publishlive/2022format/ConList.csv';
 const CSL_URL = 'https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.json';
 
 const SAMPLE = 3, ENUM_MAX = 40, CUT = 70;
@@ -128,16 +126,39 @@ async function un() {
   }
 }
 
+/*
+ * The UK Sanctions List (FCDO) — which replaced the OFSI Consolidated List when
+ * that closed on 28 January 2026. Shape not assumed: print the head of the
+ * file, find the element that repeats (the designations), inventory it, and
+ * quote one raw record of each kind so the nesting is on record.
+ */
+const UK_URL = 'https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml';
 async function uk() {
-  const rows = parseCsv(await fetchText(UK_URL, { timeout: 120000 }));
-  const header = rows[1];
+  const xml = await fetchText(UK_URL, { timeout: 180000 });
+  console.log(`\nUK Sanctions List: ${xml.length} bytes. Head:\n${xml.slice(0, 1800)}`);
+  const root = parse(xml);
+  let holder = root, best = null;
+  const visit = (node, depth) => {
+    const counts = new Map();
+    for (const c of node.children || []) counts.set(c.tag, (counts.get(c.tag) || 0) + 1);
+    for (const [tag, n] of counts) if (!best || n > best.n) best = { holder: node, tag, n };
+    if (depth < 3) for (const c of (node.children || []).slice(0, 3)) visit(c, depth + 1);
+  };
+  visit(root, 0);
+  holder = best.holder;
+  console.log(`\nUKSL repeating element: <${best.tag}> x${best.n} under <${holder.tag}>`);
   const inv = inventory();
-  for (const row of rows.slice(2)) {
-    if (!row || row.length < 2) continue;
-    const seen = inv.record();
-    header.forEach((h, i) => { const v = (row[i] || '').trim(); if (v) inv.touch(h.trim(), v, seen); });
+  const printed = new Set();
+  for (const node of holder.children.filter((c) => c.tag === best.tag)) {
+    walkXml(node, best.tag, inv, inv.record());
+    const kind = JSON.stringify(node).match(/"(?:IndividualEntityShip|Individual_Entity_Ship|Type)"[^}]*?"text":"([^"]+)"/);
+    const key = kind ? kind[1] : 'any';
+    if (printed.size < 6 && !printed.has(key)) {
+      printed.add(key);
+      console.log(`\nUKSL raw record sample (${key}):\n${JSON.stringify(node, null, 1).slice(0, 7000)}`);
+    }
   }
-  inv.print('UK OFSI ConList.csv (rows, one per name variant)');
+  inv.print('UK Sanctions List XML');
 }
 
 function walkJson(v, path, inv, seen) {

@@ -1,7 +1,7 @@
 # Sanctions Search
 
 Web app that screens a party name / entity / vessel against the U.S. Treasury
-**OFAC**, the **EU**, the **UN Security Council** and the **UK OFSI** consolidated sanctions
+**OFAC**, the **EU**, the **UN Security Council** and the **UK Sanctions List** (FCDO; it replaced the OFSI Consolidated List on 28 January 2026) consolidated sanctions
 lists, plus the U.S. **BIS** and **State Department** export-control restricted-party lists. Zero external dependencies — pure Node.js.
 
 Each source is fetched directly from the issuing authority (public-domain
@@ -192,7 +192,7 @@ authority rather than hidden inside one snapshot timestamp:
   ok    OFAC SLS (advanced /entities) [OFAC] — 20185 records
   STALE EU FSD [EU] — HTTP 500; carried forward 6239 records as of 2026-08-01T07:52
   ok    UN Security Council [UN] — 1011 records
-  ok    UK OFSI [UK] — 5135 records
+  ok    UK Sanctions List (FCDO) [UK] — 6475 records
   ok    U.S. export-control (BIS + State) [BIS, State] — 6256 records
 ```
 
@@ -299,10 +299,11 @@ what a publisher said. Labels, spellings and country names stay as published. It
   so is the CSL's leading and trailing punctuation (`Co., Ltd.,`).
 - **Exact repeats.** Repeated addresses, attributes, identifiers and aliases are dropped.
   Distinct published spellings of a name are kept.
-- **UK "Other Information".** OFSI's labelled fields become attributes, and the
-  identifiers among them become searchable: company registration numbers, IMO numbers,
-  email addresses. The UN references they carry let cross-listing link a UK listing to
-  the UN listing it implements.
+- **UK Sanctions List fields.** The feed's structured elements become attributes, and the
+  identifiers among them become searchable: company registration numbers,
+  IMO numbers, email addresses. The UN references let cross-listing link a UK listing to
+  the UN listing it implements. What is imposed (asset freeze, travel ban, shipping measures)
+  is read from each designation. Record ids stay `UK-<OFSI group id>` where there is one.
 - **Entity type.** A CSL "Listed party" whose name carries a legal form or organisation
   word becomes an Entity. Nothing else is guessed.
 - **Numbered values.** `(1) MM611523 (2) EE947317` becomes one identifier per number, so
@@ -376,7 +377,7 @@ Health check: `GET /healthz`. Scaling note: screening is CPU-bound and single-th
 demo; for heavy traffic run multiple instances behind the proxy (each keeps its own
 cache) or move matching to a worker pool.
 
-**Data & legal.** All list data (OFAC, EU, UN, UK OFSI, BIS, State Dept) is government
+**Data & legal.** All list data (OFAC, EU, UN, UK Sanctions List, BIS, State Dept) is government
 public-domain; the authoritative source for each hit is the issuing authority's own
 list. This app is an **educational/analysis tool, not legal advice**, and its snapshot
 may lag an authority by up to a day — the UI says so. Regimes carry different legal

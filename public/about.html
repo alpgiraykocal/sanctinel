@@ -56,7 +56,7 @@
       <h1>About &amp; methodology</h1>
       <p class="lede">Sanctions Search screens names, companies, vessels, aircraft and identifiers against six issuing authorities in one search:</p>
       <ul class="doc-list">
-        <li>the <strong>financial-sanctions lists</strong> of the U.S. Treasury (<abbr title="Office of Foreign Assets Control">OFAC</abbr>), the European Union, the UN Security Council and the UK (<abbr title="Office of Financial Sanctions Implementation">OFSI</abbr>);</li>
+        <li>the <strong>financial-sanctions lists</strong> of the U.S. Treasury (<abbr title="Office of Foreign Assets Control">OFAC</abbr>), the European Union, the UN Security Council and the UK (<abbr title="Foreign, Commonwealth and Development Office">FCDO</abbr>, with <abbr title="Office of Financial Sanctions Implementation">OFSI</abbr> enforcing the financial measures);</li>
         <li>the U.S. <strong>export-control restricted-party lists</strong> of the Commerce Department (<abbr title="Bureau of Industry and Security">BIS</abbr>) and the State Department.</li>
       </ul>
       <p>It adds multilingual fuzzy matching, identifier screening, cross-authority linking and 50 Percent Rule ownership chains. It is an <strong>analysis tool</strong>: a hit is a lead to verify, not a determination, and it is not a system of record for compliance decisions.</p>
@@ -73,7 +73,7 @@
               <tr><th scope="row">OFAC</th><td><a href="https://sanctionslistservice.ofac.treas.gov" rel="noreferrer noopener" target="_blank">Sanctions List Service</a>, the full entity model (XML), fetched list by list</td><td>SDN List and every non-SDN list (SSI, FSE, NS-MBS, CMIC, PLC, CAPTA): names in every published script, addresses, features, identity documents, relationships</td></tr>
               <tr><th scope="row">EU</th><td><a href="https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions" rel="noreferrer noopener" target="_blank">Consolidated Financial Sanctions List</a> (XML)</td><td>All EU asset-freeze regimes, with each listing's Council Regulation and Official Journal link</td></tr>
               <tr><th scope="row">UN</th><td><a href="https://www.un.org/securitycouncil/content/un-sc-consolidated-list" rel="noreferrer noopener" target="_blank">Security Council Consolidated List</a> (XML)</td><td>Every sanctions committee's listings, with original-script names and INTERPOL-UN notice links</td></tr>
-              <tr><th scope="row">UK</th><td><a href="https://www.gov.uk/government/publications/financial-sanctions-consolidated-list-of-targets" rel="noreferrer noopener" target="_blank">OFSI Consolidated List</a> (CSV, one row per name variant)</td><td>All UK financial-sanctions regimes, with statements of reasons</td></tr>
+              <tr><th scope="row">UK</th><td><a href="https://www.gov.uk/government/publications/the-uk-sanctions-list" rel="noreferrer noopener" target="_blank">UK Sanctions List</a> (XML, one element per designation)</td><td>Every UK sanctions regime, with statements of reasons and the measures imposed on each designation. It replaced the OFSI Consolidated List, which closed on 28 January 2026.</td></tr>
               <tr><th scope="row">BIS</th><td rowspan="2"><a href="https://www.trade.gov/consolidated-screening-list" rel="noreferrer noopener" target="_blank">Consolidated Screening List</a> (JSON)</td><td>Entity List, Denied Persons List, Unverified List, Military End-User List</td></tr>
               <tr><th scope="row">State</th><td>ITAR Debarred List and nonproliferation sanctions</td></tr>
             </tbody>
@@ -133,8 +133,10 @@
           <li><strong>UN:</strong> the name in its original script (mostly Arabic), titles and designations, approximate birth dates, document dates, places of issue and notes, and INTERPOL-UN notice links.</li>
           <li><strong>UK:</strong>
             <ul class="doc-list">
-              <li>The labelled fields OFSI packs into one free-text column become separate fields: list reference, statement of reasons, UN reference, company registration number, IMO number, phone, email, website, parent company, subsidiaries and vessel details.</li>
-              <li>Passports and national IDs become documents, kept with OFSI's own description of them.</li>
+              <li>The feed publishes list reference, statement of reasons, UN reference, company registration number, IMO number, phone, email, website, parent company, subsidiaries and vessel details as separate elements, and each is a separate field here.</li>
+              <li>Passports and national IDs become documents, kept with the list's own description of them.</li>
+              <li>The measures imposed are read from each designation, not assumed: most carry an asset freeze, but some hundreds carry a travel ban or a shipping measure only, and the record says so.</li>
+              <li>Record ids are kept (the OFSI group id where there is one), so the change history shows only what is new on the single list.</li>
             </ul>
           </li>
         </ul>

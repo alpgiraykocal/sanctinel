@@ -91,12 +91,144 @@ test('UN: original-script name, titles, designations, approximate dates and docu
   assert.equal(ent.names[1].type, 'f.k.a.');
 });
 
-test('UK: passports and national IDs become documents with OFSI\'s description', () => {
-  const [e] = uk.parseCsvText('Last Updated,01/01/2020\nName 6,Name 1,Group ID,Group Type,Alias Type,Passport Number,Passport Details,National Identification Number,National Identification Details\nDOE,John,1,Individual,Primary name,P123,Libya. Expired,(1) 11 (2) 22,(1) Tunisia (2) Egypt\n');
-  assert.deepEqual(e.idDocuments.map((d) => [d.type, d.number, d.status, d.note]), [
-    ['Passport', 'P123', 'expired', 'Libya. Expired'],
-    ['National ID', '(1) 11 (2) 22', '', '(1) Tunisia (2) Egypt'],
+// A designation shaped like the real UK Sanctions List XML (FCDO): the element
+// names and nesting are the ones the feed publishes.
+const UK_XML = `<?xml version="1.0" encoding="utf-8"?>
+<Designations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateGenerated>09/12/2026</DateGenerated>
+  <Designation>
+    <LastUpdated>04/08/2026</LastUpdated>
+    <DateDesignated>29/06/2012</DateDesignated>
+    <UniqueID>IRN0058</UniqueID>
+    <OFSIGroupID>10638</OFSIGroupID>
+    <UNReferenceNumber>IRi.012</UNReferenceNumber>
+    <Names>
+      <Name><Name1>Mohammad</Name1><Name2>Ali</Name2><Name6>JAFARI</Name6><NameType>Primary Name</NameType></Name>
+      <Name><Name1>Ali</Name1><Name6>JAAFARI</Name6><NameType>Alias</NameType><AliasStrength>Low quality a.k.a</AliasStrength></Name>
+      <Name><Name6>JAFARI Mohammad Ali</Name6><NameType>Primary name variation</NameType></Name>
+    </Names>
+    <NonLatinNames>
+      <NonLatinName><NameNonLatinScript>جعفری محمدعلی</NameNonLatinScript><NonLatinScriptType>Arabic</NonLatinScriptType></NonLatinName>
+      <NonLatinName><NameNonLatinScript>جعفری</NameNonLatinScript><NonLatinScriptType>Arabic</NonLatinScriptType></NonLatinName>
+    </NonLatinNames>
+    <RegimeName>The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Individual</IndividualEntityShip>
+    <DesignationSource>UK|UN</DesignationSource>
+    <SanctionsImposed>Asset freeze|Travel Ban</SanctionsImposed>
+    <OtherInformation>Former commander.</OtherInformation>
+    <UKStatementofReasons>Commanded the force.</UKStatementofReasons>
+    <Titles><Title>Haji</Title><Title>General</Title></Titles>
+    <IndividualDetails><Individual>
+      <DOBs><DOB>dd/mm/1957</DOB><DOB>dd/09/1958</DOB></DOBs>
+      <BirthDetails><Location><TownOfBirth>Yazd</TownOfBirth><CountryOfBirth>Iran</CountryOfBirth></Location></BirthDetails>
+      <Nationalities><Nationality>Iran</Nationality></Nationalities>
+      <Genders><Gender>male</Gender></Genders>
+      <Positions><Position>Commander</Position></Positions>
+      <PassportDetails>
+        <Passport><PassportNumber>P123</PassportNumber><PassportAdditionalInformation>Libya. Expired</PassportAdditionalInformation></Passport>
+      </PassportDetails>
+      <NationalIdentifierDetails>
+        <NationalIdentifier><NationalIdentifierNumber>112233</NationalIdentifierNumber><NationalIdentifierAdditionalInformation>Tunisia</NationalIdentifierAdditionalInformation></NationalIdentifier>
+      </NationalIdentifierDetails>
+    </Individual></IndividualDetails>
+    <Addresses><Address><AddressLine1>1 Main St</AddressLine1><AddressLine6>Tehran</AddressLine6><AddressPostalCode>11</AddressPostalCode><AddressCountry>Iran</AddressCountry></Address></Addresses>
+    <PhoneNumbers><PhoneNumber>+98 21 555</PhoneNumber></PhoneNumbers>
+    <EmailAddresses><EmailAddress>a@example.org</EmailAddress></EmailAddresses>
+    <Websites><Website>https://example.org</Website></Websites>
+  </Designation>
+  <Designation>
+    <DateDesignated>01/03/2024</DateDesignated>
+    <UniqueID>RUS9999</UniqueID>
+    <Names><Name><Name6>PEARL TANKER</Name6><NameType>Primary name</NameType></Name></Names>
+    <RegimeName>The Russia (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Ship</IndividualEntityShip>
+    <DesignationSource>UK</DesignationSource>
+    <SanctionsImposed>Shipping sanctions: (see "Other information")</SanctionsImposed>
+    <ShipDetails><Ship>
+      <IMONumbers><IMONumber>IMO9562233</IMONumber></IMONumbers>
+      <CurrentBelievedFlagOfShips><CurrentBelievedFlagOfShip>Panama</CurrentBelievedFlagOfShip></CurrentBelievedFlagOfShips>
+      <TonnageOfShipDetails><TonnageOfShip>7078</TonnageOfShip></TonnageOfShipDetails>
+    </Ship></ShipDetails>
+  </Designation>
+  <Designation>
+    <UniqueID>SYR0001</UniqueID>
+    <OFSIGroupID>777</OFSIGroupID>
+    <Names><Name><Name6>ACME TRADING LLC</Name6><NameType>Primary name</NameType></Name></Names>
+    <RegimeName>The Syria (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <SanctionsImposed>Asset freeze</SanctionsImposed>
+    <EntityDetails><Entity>
+      <TypeOfEntities><TypeOfEntity>State-Owned Enterprise</TypeOfEntity></TypeOfEntities>
+      <BusinessRegistrationNumbers><BusinessRegistrationNumber>UK Company no. 06527449</BusinessRegistrationNumber></BusinessRegistrationNumbers>
+      <ParentCompanies><ParentCompany>Holding plc</ParentCompany></ParentCompanies>
+    </Entity></EntityDetails>
+  </Designation>
+</Designations>`;
+
+test('UK Sanctions List: names, ids, programme and what is imposed', () => {
+  const [p, ship, ent] = uk.parseXml(UK_XML);
+  // The OFSI group id keeps the record id stable; a designation without one uses its Unique ID.
+  assert.deepEqual([p.id, ship.id, ent.id], ['UK-10638', 'UK-RUS9999', 'UK-777']);
+  assert.deepEqual([p.type, ship.type, ent.type], ['Individual', 'Vessel', 'Entity']);
+  assert.equal(p.name, 'Mohammad Ali JAFARI'); // Name1..Name6 in reading order
+  assert.deepEqual(p.names.map((n) => [n.name, n.primary, n.lowQuality]), [
+    ['Mohammad Ali JAFARI', true, false], ['Ali JAAFARI', false, true], ['JAFARI Mohammad Ali', false, false],
+    ['جعفری', false, false], // the second original-script name is a name of its own
   ]);
+  assert.equal(p.names[0].native, 'جعفری محمدعلی');
+  assert.deepEqual(p.programs, ['Iran (Nuclear)']); // the short programme name the list always showed
+  assert.ok(p.legalAuthorities.includes('The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019'));
+  // What is imposed comes from the list, not from an assumption.
+  assert.deepEqual(p.sanctionsTypes, ['Asset freeze', 'Travel Ban']);
+  assert.deepEqual(ship.sanctionsTypes, ['Shipping sanctions: (see "Other information")']);
+  assert.equal(p.title, 'Haji, General');
+  assert.equal(p.datePublished, '29/06/2012');
+  assert.equal(p.remarks, 'Former commander.');
+});
+
+test('UK Sanctions List: structured fields become attributes, identifiers and documents', () => {
+  const [p, ship, ent] = uk.parseXml(UK_XML);
+  const attr = (r, label) => r.attributes.filter((a) => a.label === label).map((a) => a.value);
+  // "dd/mm/1957" is a year the list knows and a day it does not: the form lib/dates reads.
+  assert.deepEqual(attr(p, 'Date of Birth'), ['00/00/1957', '00/09/1958']);
+  assert.deepEqual(attr(p, 'Place of Birth'), ['Yazd, Iran']);
+  assert.deepEqual(attr(p, 'Gender'), ['Male']);
+  assert.deepEqual(attr(p, 'UN Ref'), ['IRi.012']); // still what lib/crosslist links on
+  assert.deepEqual(attr(p, 'UK Sanctions List Ref'), ['IRN0058']);
+  assert.deepEqual(attr(p, 'UK Statement of Reasons'), ['Commanded the force.']);
+  assert.deepEqual(attr(p, 'Designation source'), ['UK and UN']);
+  assert.deepEqual(attr(p, 'Phone number'), ['+98 21 555']);
+  assert.deepEqual(attr(p, 'Website'), ['https://example.org']);
+  assert.deepEqual(p.addresses, [{ full: '1 Main St, Tehran, 11, Iran', country: 'Iran' }]);
+  assert.deepEqual(p.idDocuments.map((d) => [d.type, d.number, d.status, d.note]), [
+    ['Passport', 'P123', 'expired', 'Libya. Expired'],
+    ['National ID', '112233', '', 'Tunisia'],
+  ]);
+  // The Unique ID names the listing, not the party: an attribute, never an identifier.
+  assert.ok(!p.identifiers.some((i) => i.value === 'IRN0058'));
+  assert.ok(p.identifiers.some((i) => i.type === 'Email' && i.value === 'a@example.org'));
+  assert.deepEqual(ship.identifiers.filter((i) => i.type === 'IMO').map((i) => i.value), ['9562233']);
+  assert.deepEqual(attr(ship, 'Flag of ship'), ['Panama']);
+  assert.deepEqual(attr(ent, 'Type of entity'), ['State-Owned Enterprise']);
+  assert.deepEqual(attr(ent, 'Parent company'), ['Holding plc']);
+  assert.ok(ent.identifiers.some((i) => i.type === 'Business Registration Number' && /06527449/.test(i.value)));
+});
+
+test('UK Sanctions List: two designations sharing one OFSI group id both survive', () => {
+  const one = (uid) => `<Designation><UniqueID>${uid}</UniqueID><OFSIGroupID>555</OFSIGroupID><Names><Name><Name6>X ${uid}</Name6><NameType>Primary name</NameType></Name></Names><RegimeName>The Russia (Sanctions) (EU Exit) Regulations 2019</RegimeName><IndividualEntityShip>Entity</IndividualEntityShip></Designation>`;
+  const recs = uk.parseXml(`<Designations>${one('RUS0001')}${one('RUS0002')}</Designations>`);
+  assert.deepEqual(recs.map((r) => r.id), ['UK-555', 'UK-RUS0002']);
+});
+
+test('UK Sanctions List: programme names match the ones the list was always shown with', () => {
+  for (const [regime, want] of [
+    ['The Russia (Sanctions) (EU Exit) Regulations 2019', 'Russia'],
+    ['The Iran (Sanctions) Regulations 2023', 'Iran'],
+    ["Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019", "ISIL (Da'esh) and Al-Qaida"],
+    ['The Counter-Terrorism (International Sanctions) (EU Exit) Regulations 2019', 'Counter-Terrorism (International)'],
+    ['The Counter-Terrorism (Sanctions) (EU Exit) Regulations 2019', 'Counter-Terrorism (Domestic)'],
+    ['The Global Human Rights Sanctions Regulations 2020', 'Global Human Rights'],
+  ]) assert.equal(uk.programOf(regime), want);
 });
 
 test('numbered multi-value identifiers split into one identifier each', () => {
