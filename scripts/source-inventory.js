@@ -21,12 +21,10 @@
 
 const { fetchText } = require('../lib/fetch');
 const { parse, descendants } = require('../lib/xml');
-const { parseCsv } = require('../lib/csv');
 
 const OFAC_BASE = 'https://sanctionslistservice.ofac.treas.gov';
 const EU_URL = 'https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw';
 const UN_URL = 'https://scsanctions.un.org/resources/xml/en/consolidated.xml';
-const UK_URL = 'https://ofsistorage.blob.core.windows.net/publishlive/2022format/ConList.csv';
 const CSL_URL = 'https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.json';
 
 const SAMPLE = 3, ENUM_MAX = 40, CUT = 70;
@@ -128,28 +126,16 @@ async function un() {
   }
 }
 
-async function uk() {
-  const rows = parseCsv(await fetchText(UK_URL, { timeout: 120000 }));
-  const header = rows[1];
-  const inv = inventory();
-  for (const row of rows.slice(2)) {
-    if (!row || row.length < 2) continue;
-    const seen = inv.record();
-    header.forEach((h, i) => { const v = (row[i] || '').trim(); if (v) inv.touch(h.trim(), v, seen); });
-  }
-  inv.print('UK OFSI ConList.csv (rows, one per name variant)');
-}
-
 /*
  * The UK Sanctions List (FCDO) — which replaced the OFSI Consolidated List when
  * that closed on 28 January 2026. Shape not assumed: print the head of the
  * file, find the element that repeats (the designations), inventory it, and
  * quote one raw record of each kind so the nesting is on record.
  */
-const UKSL_URL = 'https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml';
-async function uksl() {
-  const xml = await fetchText(UKSL_URL, { timeout: 180000 });
-  console.log(`\nUKSL: ${xml.length} bytes. Head:\n${xml.slice(0, 1800)}`);
+const UK_URL = 'https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml';
+async function uk() {
+  const xml = await fetchText(UK_URL, { timeout: 180000 });
+  console.log(`\nUK Sanctions List: ${xml.length} bytes. Head:\n${xml.slice(0, 1800)}`);
   const root = parse(xml);
   let holder = root, best = null;
   const visit = (node, depth) => {
@@ -194,7 +180,7 @@ async function csl() {
   for (const [src, inv] of bySource) inv.print(`CSL source "${src}"`);
 }
 
-const RUN = { ofac, eu, un, uk, uksl, csl };
+const RUN = { ofac, eu, un, uk, csl };
 (async () => {
   const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(RUN);
   let failed = 0;
