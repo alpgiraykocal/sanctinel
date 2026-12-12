@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Social preview card (1200x630) for sanctions.alpgiraykocal.com, in the same
+     look as alpgiraykocal.com/og.png and amlr.alpgiraykocal.com/og.png.
+     Build-time only, never served: it loads Google Fonts, which the site's CSP
+     forbids. Render with: sh scripts/og/render.sh  ->  public/og.png -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500&display=block">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{
+    background:#0a0b0d radial-gradient(620px 360px at 600px 70px,#16233a 0%,rgba(22,35,58,.35) 45%,rgba(10,11,13,0) 75%);
+    color:#f5f7fa;font-family:Inter,sans-serif;position:relative;
+  }
+  .eyebrow{position:absolute;left:80px;top:150px;display:flex;align-items:center;gap:14px;
+    font:500 26px/1 Inter,sans-serif;color:#7f9ef0;letter-spacing:.01em}
+  .eyebrow svg{width:34px;height:34px}
+  h1{position:absolute;left:76px;top:206px;font:700 104px/1.05 Inter,sans-serif;letter-spacing:-.035em}
+  p{position:absolute;left:80px;top:340px;font:400 34px/1.3 Inter,sans-serif;color:#9aa1ac}
+  .pills{position:absolute;left:80px;top:506px;display:flex;gap:12px}
+  .pills span{font:500 15px/1 "JetBrains Mono",monospace;color:#a8adb5;padding:16px 20px;
+    border:1px solid #23262b;border-radius:24px;background:#141518}
+  .url{position:absolute;right:80px;top:521px;font:500 17px/1 "JetBrains Mono",monospace;color:#a8adb5;letter-spacing:.02em}
+</style>
+</head>
+<body>
+  <div class="eyebrow">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs>
+      <rect width="24" height="24" rx="7" fill="url(#lg)"/>
+      <path fill="#fff" d="M12 4 6 6.6v4.6c0 3.5 2.5 6 6 7.1 3.5-1.1 6-3.6 6-7.1V6.6L12 4Zm0 1.9 4.3 1.85V11.2c0 2.7-1.8 4.7-4.3 5.6-2.5-.9-4.3-2.9-4.3-5.6V7.75L12 5.9Z"/>
+      <path fill="#fff" d="m11 12.6-1.4-1.4-1.1 1.1 2.5 2.5 4-4-1.1-1.1L11 12.6Z"/>
+    </svg>
+    OFAC &middot; EU &middot; UN &middot; UK &middot; BIS &middot; State
+  </div>
+  <h1>Sanctions Search</h1>
+  <p>Sanctions and export-control screening with ownership networks</p>
+  <div class="pills"><span>fuzzy name matching</span><span>50% Rule</span><span>entity records</span></div>
+  <div class="url">sanctions.alpgiraykocal.com</div>
+</body>
+</html>
