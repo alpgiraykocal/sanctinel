@@ -1,18 +1,18 @@
 {
- "generatedAt": "2026-12-14T10:21:45.311Z",
- "publicationId": "1120",
- "retrievedAt": "2026-12-14T10:21:43.635Z",
- "count": 40173,
+ "generatedAt": "2026-12-15T16:19:50.838Z",
+ "publicationId": "1121",
+ "retrievedAt": "2026-12-15T16:19:49.031Z",
+ "count": 40185,
  "authorities": {
   "OFAC": {
-   "count": 20028,
-   "aliasRate": 0.5178749750349511,
+   "count": 20036,
+   "aliasRate": 0.5177680175683769,
    "addressRate": 1,
-   "identifierRate": 0.7393648891551827,
-   "birthDateRate": 0.3806171360095866,
-   "nationalityRate": 0.3119632514479728,
-   "addressDetailRate": 0.7147849044882746,
-   "relationshipEdges": 9576
+   "identifierRate": 0.7394689558794171,
+   "birthDateRate": 0.38056498303054503,
+   "nationalityRate": 0.3119385106807746,
+   "addressDetailRate": 0.7148845332815835,
+   "relationshipEdges": 9578
   },
   "EU": {
    "count": 6443,
@@ -35,12 +35,12 @@
    "relationshipEdges": 0
   },
   "UK": {
-   "count": 6476,
-   "aliasRate": 0.4630945027794935,
-   "addressRate": 0.5282581840642372,
-   "identifierRate": 0.3721432983323039,
-   "birthDateRate": 0.5197652872143298,
-   "nationalityRate": 0.4556825200741198,
+   "count": 6480,
+   "aliasRate": 0.4634259259259259,
+   "addressRate": 0.5279320987654321,
+   "identifierRate": 0.37191358024691357,
+   "birthDateRate": 0.5194444444444445,
+   "nationalityRate": 0.45601851851851855,
    "addressDetailRate": 0.826622210823288,
    "relationshipEdges": 0
   },
@@ -56,24 +56,24 @@
   },
   "BIS": {
    "count": 5317,
-   "aliasRate": 0.36975738198232083,
-   "addressRate": 0.999811924017303,
+   "aliasRate": 0.3699454579650179,
+   "addressRate": 1,
    "identifierRate": 0.0001880759826970096,
    "birthDateRate": 0,
    "nationalityRate": 0,
-   "addressDetailRate": 0.9953229398663697,
+   "addressDetailRate": 0.9952121144638681,
    "relationshipEdges": 0
   }
  },
  "derived": {
   "datePublishedIsoRate": 1,
-  "dobParseRate": 0.9997100608872137,
-  "countryResolveRate": 0.9998280079498547,
-  "attributeUnclassifiedRate": 0.04078808313622868,
-  "identifierUnclassifiedRate": 0.03832591479276259,
-  "dobValues": 17245,
-  "countryValues": 52328,
-  "attributes": 158968,
-  "identifiers": 34598
+  "dobParseRate": 0.99971009450919,
+  "countryResolveRate": 0.999828060522696,
+  "attributeUnclassifiedRate": 0.04079938624844361,
+  "identifierUnclassifiedRate": 0.03830930575217404,
+  "dobValues": 17247,
+  "countryValues": 52344,
+  "attributes": 159022,
+  "identifiers": 34613
  }
 }
