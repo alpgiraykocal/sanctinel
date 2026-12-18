@@ -7,7 +7,7 @@
     "OFAC"
    ],
    "ok": true,
-   "count": 20631,
+   "count": 20649,
    "error": ""
   },
   {
@@ -17,7 +17,7 @@
    ],
    "ok": false,
    "count": 8009,
-   "error": "EU: only 0 records parsed",
+   "error": "EU: every route refused — public token: HTTP 401 for https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=…",
    "carriedForward": true,
    "asOf": "2026-12-17T02:56:44.672Z"
   },
@@ -50,9 +50,13 @@
    "error": ""
   }
  ],
- "publicationId": "1125",
- "publishedDate": "2026-12-17T14:33:07.927836",
+ "publicationId": "1126",
+ "publishedDate": "2026-12-18T11:32:24.668933",
  "publications": [
+  {
+   "id": 1126,
+   "date": "2026-12-18T11:32:24.668933"
+  },
   {
    "id": 1125,
    "date": "2026-12-17T14:33:07.927836"
@@ -96,21 +100,17 @@
   {
    "id": 1110,
    "date": "2026-11-19T09:31:54.161672"
-  },
-  {
-   "id": 1109,
-   "date": "2026-11-18T12:35:46.158643"
   }
  ],
- "retrievedAt": "2026-12-18T01:52:44.109Z",
+ "retrievedAt": "2026-12-18T16:36:53.689Z",
  "isLive": true,
  "authorityFreshness": {
-  "OFAC": "2026-12-18T01:52:44.109Z",
+  "OFAC": "2026-12-18T16:36:53.689Z",
   "EU": "2026-12-17T02:56:44.672Z",
-  "UN": "2026-12-18T01:52:44.109Z",
-  "UK": "2026-12-18T01:52:44.109Z",
-  "BIS": "2026-12-18T01:52:44.109Z",
-  "State": "2026-12-18T01:52:44.109Z"
+  "UN": "2026-12-18T16:36:53.689Z",
+  "UK": "2026-12-18T16:36:53.689Z",
+  "BIS": "2026-12-18T16:36:53.689Z",
+  "State": "2026-12-18T16:36:53.689Z"
  },
  "shards": [
   "BIS",
@@ -120,5 +120,5 @@
   "UK",
   "UN"
  ],
- "count": 41724
+ "count": 41742
 }
