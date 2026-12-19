@@ -35,11 +35,9 @@
    "authorities": [
     "UK"
    ],
-   "ok": false,
+   "ok": true,
    "count": 6479,
-   "error": "HTTP 403 for https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml",
-   "carriedForward": true,
-   "asOf": "2026-12-18T16:36:53.689Z"
+   "error": ""
   },
   {
    "label": "U.S. export-control (BIS + State)",
@@ -104,15 +102,15 @@
    "date": "2026-11-19T09:31:54.161672"
   }
  ],
- "retrievedAt": "2026-12-19T01:48:17.665Z",
+ "retrievedAt": "2026-12-19T15:41:10.405Z",
  "isLive": true,
  "authorityFreshness": {
-  "OFAC": "2026-12-19T01:48:17.665Z",
+  "OFAC": "2026-12-19T15:41:10.405Z",
   "EU": "2026-12-17T02:56:44.672Z",
-  "UN": "2026-12-19T01:48:17.665Z",
-  "UK": "2026-12-18T16:36:53.689Z",
-  "BIS": "2026-12-19T01:48:17.665Z",
-  "State": "2026-12-19T01:48:17.665Z"
+  "UN": "2026-12-19T15:41:10.405Z",
+  "UK": "2026-12-19T15:41:10.405Z",
+  "BIS": "2026-12-19T15:41:10.405Z",
+  "State": "2026-12-19T15:41:10.405Z"
  },
  "shards": [
   "BIS",
