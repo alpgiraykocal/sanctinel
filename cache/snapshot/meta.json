@@ -15,11 +15,9 @@
    "authorities": [
     "EU"
    ],
-   "ok": false,
+   "ok": true,
    "count": 8009,
-   "error": "EU: every route refused — public token: HTTP 401 for https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=…",
-   "carriedForward": true,
-   "asOf": "2026-12-17T02:56:44.672Z"
+   "error": ""
   },
   {
    "label": "UN Security Council",
@@ -46,7 +44,7 @@
     "State"
    ],
    "ok": true,
-   "count": 6265,
+   "count": 6266,
    "error": ""
   }
  ],
@@ -102,15 +100,15 @@
    "date": "2026-11-19T09:31:54.161672"
   }
  ],
- "retrievedAt": "2026-12-21T01:42:52.782Z",
+ "retrievedAt": "2026-12-21T20:04:44.730Z",
  "isLive": true,
  "authorityFreshness": {
-  "OFAC": "2026-12-21T01:42:52.782Z",
-  "EU": "2026-12-17T02:56:44.672Z",
-  "UN": "2026-12-21T01:42:52.782Z",
-  "UK": "2026-12-21T01:42:52.782Z",
-  "BIS": "2026-12-21T01:42:52.782Z",
-  "State": "2026-12-21T01:42:52.782Z"
+  "OFAC": "2026-12-21T20:04:44.730Z",
+  "EU": "2026-12-21T20:04:44.730Z",
+  "UN": "2026-12-21T20:04:44.730Z",
+  "UK": "2026-12-21T20:04:44.730Z",
+  "BIS": "2026-12-21T20:04:44.730Z",
+  "State": "2026-12-21T20:04:44.730Z"
  },
  "shards": [
   "BIS",
@@ -120,5 +118,5 @@
   "UK",
   "UN"
  ],
- "count": 41789
+ "count": 41790
 }
