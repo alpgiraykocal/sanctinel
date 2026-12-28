@@ -287,6 +287,27 @@ parser change move any field" should be one command, not a fetch of every upstre
 reviewed change; using it to silence a finding disables the alarm rather than answering
 it.
 
+### EU listings the Commission's file does not carry yet
+
+An EU asset freeze binds from publication in the Official Journal; the consolidated
+file is a copy the Commission updates later. On 28 December 2026 it was still the
+16 December edition, so none of the 161 parties listed on 17 December by Regulation
+2026/2829 could be found here — and every build was green, because fetching an old file
+succeeds. `authorityFreshness` says when we downloaded a file, not how current it is.
+
+- **`data/eu-supplement.json`** holds such an act's entries as printed in the Official
+  Journal, written by `node scripts/build-eu-supplement.js 32026R2829 UKR`. It handles
+  acts that only *add* entries; one that replaces or deletes them is refused. A `notes`
+  map holds what another act says about an entry (OPET's freeze is suspended).
+- **`lib/sources/eu-supplement.js`** adds those records, marked as transcribed, while no
+  record in the file cites the act. Once one does, the file wins.
+- While an act is in use the build ends red with a `SOURCE WARNING`. Delete the act from
+  the JSON when the file has caught up: left there, it could bring back a delisted party.
+- The Insights page shows the EU file's own date next to the source.
+
+**Acts are not discovered automatically.** Until someone adds one, a listing the file
+lacks is missing here too.
+
 ### Record hygiene on read
 
 `lib/normalize.js` runs over every record as the snapshot loads. The data on disk stays

@@ -142,7 +142,7 @@ function renderQuality(dq, totals) {
         : (src.failedLists || []).length ? `Fresh, ${src.failedLists.length} list(s) carried forward`
           : (src.qualityCarriedForward || []).length ? `Fresh, ${src.qualityCarriedForward.join(', ')} carried forward` : 'Fresh';
       const when = (src.authorities || []).map((a) => freshness[a]).filter(Boolean).sort()[0];
-      return `<tr><th scope="row">${esc(src.label)}<span class="dq-sub">${esc((src.authorities || []).join(' · '))}</span></th>
+      return `<tr><th scope="row">${esc(src.label)}<span class="dq-sub">${esc((src.authorities || []).join(' · '))}${src.edition ? ` · file dated ${esc(fmtDate(src.edition))}` : ''}</span></th>
         <td class="num">${num(src.count)}</td>
         <td><span class="dq-status ${src.ok && !(src.failedLists || []).length ? 'ok' : 'warn'}">${esc(status)}</span></td>
         <td class="nowrap">${esc(when ? new Date(when).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '—')}</td></tr>`;

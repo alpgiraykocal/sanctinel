@@ -6,8 +6,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fetchMod = require('../lib/fetch');
 
-const xml = `<export>${Array.from({ length: 1001 }, (_, i) =>
-  `<sanctionEntity logicalId="${i}" euReferenceNumber="EU.${i}"><subjectType code="person"/><nameAlias wholeName="Person ${i}"/></sanctionEntity>`).join('')}</export>`;
+const xml = `<export generationDate="2026-12-16T17:36:34.526+01:00">${Array.from({ length: 1001 }, (_, i) =>
+  `<sanctionEntity logicalId="${i}" euReferenceNumber="EU.${i}"><subjectType code="person"/><regulation programme="UKR" numberTitle="2026/2829 (OJ L202602829)"/><nameAlias wholeName="Person ${i}"/></sanctionEntity>`).join('')}</export>`;
 const httpErr = (code) => Object.assign(new Error(`HTTP ${code}`), { statusCode: code });
 
 let handler = async () => xml;
@@ -57,4 +57,12 @@ test('an outage is not retried with another token — it is the carry-forward pa
 test('catalogueUrls finds FSF 1.1 URLs anywhere in the record and ignores other hosts', () => {
   const urls = catalogueUrls({ a: [{ b: 'https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=T' }], c: 'http://webgate.ec.europa.eu/x/xmlFullSanctionsList_1_1', d: 'https://other.eu/xmlFullSanctionsList_1_1' });
   assert.deepEqual(urls, ['https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=T']);
+});
+
+test('the file edition is reported, and an act the file lacks is supplemented with a warning', async () => {
+  handler = async () => xml.replaceAll('2026/2829', '2026/2281');
+  const recs = await fetchEU();
+  assert.equal(recs.edition, '2026-12-16');
+  assert.equal(recs.length, 1001 + 161);
+  assert.match(recs.warnings[0], /EU file of 2026-12-16: .*2026\/2829/);
 });
